@@ -249,6 +249,17 @@ void printHand(Hand hand) {
 void printCard(Card card) {
     if (card.hidden) {
         printf("[??] ");
+        return;
+    }
+
+    if (card.value == 1) {
+        printf("[A%c] ", card.suit);
+    } else if (card.value == 11) {
+        printf("[J%c] ", card.suit);
+    } else if (card.value == 12) {
+        printf("[Q%c] ", card.suit);
+    } else if (card.value == 13) {
+        printf("[K%c] ", card.suit);
     } else {
         printf("[%d%c] ", card.value, card.suit);
     }
