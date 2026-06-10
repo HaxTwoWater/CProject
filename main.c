@@ -267,17 +267,26 @@ void printCard(Card card) {
 
 int getHandValue(Hand hand) {
     int total = 0;
+    int aces = 0;
 
     for (int i = 0; i < hand.count; i++) {
         if (hand.cards[i].hidden) {
             continue;
         }
 
-        if (hand.cards[i].value > 10) {
+        if (hand.cards[i].value == 1) {
+            total += 11;
+            aces++;
+        } else if (hand.cards[i].value > 10) {
             total += 10;
         } else {
             total += hand.cards[i].value;
         }
+    }
+
+    while (total > 21 && aces > 0) {
+        total -= 10;
+        aces--;
     }
 
     return total;
