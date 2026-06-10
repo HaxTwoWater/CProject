@@ -30,7 +30,7 @@ void printCard(Card card);
 int getHandValue(Hand hand);
 void dealerTurn(Deck *deck, Hand *dealer);
 int playerTurn(Deck *deck, Hand *player, Hand *dealer);
-void checkWinner(Hand player, Hand dealer);
+int checkWinner(Hand player, Hand dealer);
 Deck *createDeck();
 Hand *createHand();
 void initDeck(Deck *deck);
@@ -143,18 +143,47 @@ void game(int current_bid, int player_balance) {
     hit(deck, player, 0);
     hit(deck, dealer, 1);
 
-    if (playerTurn(deck, player, dealer)) {
+    int playerResult = playerTurn(deck, player, dealer);
+
+    if (playerResult == 2) {
+        printf("\nBlackjack payout!\n");
+        player_balance -= current_bid;
+        player_balance += current_bid * 2.5;
+    } else if (playerResult == 1) {
         dealer->cards[1].hidden = 0;
 
         dealerTurn(deck, dealer);
 
         displayGame(*player, *dealer);
-        checkWinner(*player, *dealer);
+
+        int winnerResult = checkWinner(*player, *dealer);
+
+        if (winnerResult == 0) {
+                player_balance -= current_bid;
+            } else if (winnerResult == 1) {
+                player_balance -= current_bid;
+                player_balance += current_bid * 2;
+            } else {
+                player_balance -= current_bid;
+                player_balance += current_bid;
+            }
+    } else {
+        player_balance -= current_bid;
     }
 
+    printf("\nCurrent balance: %d\n", player_balance);
+
     int answer;
-    printf("Want to play again? yes (1), no (2): ");
-    scanf("%d", &answer);
+    if(player_balance == 0) {
+        printf("You are poor get the hell out of my casino");
+        answer = 2;
+    }else if (player_balance >= 1000){
+        printf("You are counting card get the hell out of my casino");
+        answer = 2;
+    }else {
+        printf("Want to play again? yes (1), no (2): ");
+        scanf("%d", &answer);
+    }
 
     if (answer == 1) {
         bidMenu(player_balance);
@@ -189,7 +218,7 @@ int playerTurn(Deck *deck, Hand *player, Hand *dealer) {
             return 0;
         }else if (getHandValue(*player) == 21) {
             printf("You've hit 21, BLACKJACK ! You win !");
-            return 1;
+            return 2;
         }
 
         printf("\nHit or Stand? (h/s): ");
@@ -209,7 +238,7 @@ void dealerTurn(Deck *deck, Hand *dealer) {
     }
 }
 
-void checkWinner(Hand player, Hand dealer) {
+int checkWinner(Hand player, Hand dealer) {
     int playerScore = getHandValue(player);
     int dealerScore = getHandValue(dealer);
 
@@ -218,14 +247,19 @@ void checkWinner(Hand player, Hand dealer) {
 
     if (playerScore > 21) {
         printf("You bust, you lost.\n");
+        return 0;
     } else if (dealerScore > 21) {
         printf("Dealer busted, you won.\n");
+        return 1;
     } else if (playerScore > dealerScore) {
         printf("You won.\n");
+        return 1;
     } else if (playerScore < dealerScore) {
         printf("You lost.\n");
+        return 0;
     } else {
         printf("Draw.\n");
+        return 2;
     }
 }
 
