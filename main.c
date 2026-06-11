@@ -134,6 +134,7 @@ Hand *createHand() {
 }
 
 void game(int current_bid, int player_balance) {
+    
     Deck *deck = createDeck();
     Hand *player = createHand();
     Hand *dealer = createHand();
@@ -144,6 +145,10 @@ void game(int current_bid, int player_balance) {
     hit(deck, dealer, 1);
 
     int playerResult = playerTurn(deck, player, dealer);
+    int winStreak = 0;
+    int winTreshold = 95 - winStreak * 5;
+    int coutingProbability = rand() % 100;
+
 
     if (playerResult == 2) {
         printf("\nBlackjack payout!\n");
@@ -177,9 +182,14 @@ void game(int current_bid, int player_balance) {
     if(player_balance == 0) {
         printf("You are poor get the hell out of my casino");
         answer = 2;
-    }else if (player_balance >= 1000){
-        printf("You are counting card get the hell out of my casino");
-        answer = 2;
+    }else if (playerResult == 1){
+        if (coutingProbability > winTreshold){
+            printf("You are couting card get the hell out of my casino !");
+            answer = 2;
+        }else {
+           printf("Want to play again? yes (1), no (2): ");
+            scanf("%d", &answer); 
+        }
     }else {
         printf("Want to play again? yes (1), no (2): ");
         scanf("%d", &answer);
